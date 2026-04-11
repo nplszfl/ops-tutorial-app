@@ -5,37 +5,43 @@ import com.opstutorial.service.TutorialService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @RestController
-@RequestMapping("/api/v1/tutorials")
+@RequestMapping("/api/v1")
 @RequiredArgsConstructor
 @CrossOrigin(origins = "*")
 public class TutorialController {
-    private final TutorialService service;
-
-    @GetMapping
+    private final TutorialService tutorialService;
+    
+    @GetMapping("/tutorials")
     public ResponseEntity<List<Tutorial>> list(
             @RequestParam(required = false) String category,
             @RequestParam(required = false) String search) {
-        if (category != null) return ResponseEntity.ok(service.getByCategory(category));
-        if (search != null) return ResponseEntity.ok(service.search(search));
-        return ResponseEntity.ok(service.getAll());
+        if (category != null && !category.isEmpty()) {
+            return ResponseEntity.ok(tutorialService.getByCategory(category));
+        }
+        if (search != null && !search.isEmpty()) {
+            return ResponseEntity.ok(tutorialService.search(search));
+        }
+        return ResponseEntity.ok(tutorialService.getAll());
     }
 
-    @GetMapping("/{id}")
+    @GetMapping("/tutorials/{id}")
     public ResponseEntity<Tutorial> get(@PathVariable Long id) {
-        return ResponseEntity.ok(service.getById(id));
+        return ResponseEntity.ok(tutorialService.getById(id));
     }
 
-    @PostMapping
-    public ResponseEntity<Tutorial> create(@RequestBody Tutorial t) {
-        return ResponseEntity.ok(service.save(t));
+    @GetMapping("/categories")
+    public ResponseEntity<List<Map<String, Object>>> getCategories() {
+        return ResponseEntity.ok(tutorialService.getCategoryStats());
     }
 
-    @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-        service.delete(id);
-        return ResponseEntity.noContent().build();
+    @GetMapping("/stats")
+    public ResponseEntity<Map<String, Object>> getStats() {
+        return ResponseEntity.ok(tutorialService.getStats());
     }
 }

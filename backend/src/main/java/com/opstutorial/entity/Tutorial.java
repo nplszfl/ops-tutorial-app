@@ -26,7 +26,7 @@ public class Tutorial {
     
     private String estimatedTime;
     
-    @Column(columnDefinition = "TEXT")
+    @Column(columnDefinition = "LONGTEXT")
     private String stepsJson;
     
     private String tags;
